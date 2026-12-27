@@ -121,23 +121,6 @@ tr.g td { background: var(--bg); font-size: 12px; color: var(--muted); font-weig
     <div class="tbl"><table><thead><tr><th>Item</th><th class="r">Per month</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
 
-  <section class="box">
-    <h2>Savings at 60</h2>
-    <p class="hint">Starts from today's retirement savings (Vanguard + 401(k)) of <b id="start">—</b>. Checking and the condo aren't counted. Move the sliders to see what different saving amounts and returns add up to by May 2040.</p>
-    <div class="grid2">
-      <div class="ctls">
-        <label class="ctl"><span>Added each month <b id="m-l"></b></span><input type="range" id="m" min="0" max="5000" step="1" value="467"></label>
-        <label class="ctl"><span>Yearly return after inflation <b id="r-l"></b></span><input type="range" id="r" min="0" max="10" step="0.5" value="5"></label>
-        <div class="presets"><button class="btn" data-m="467">401(k) only · $467</button><button class="btn" data-m="1467">+ $1,000</button><button class="btn" data-m="2742">+ all remaining · $2,742</button></div>
-      </div>
-      <div>
-        <div class="label">Estimated savings at 60, in today's dollars</div>
-        <div class="big" id="proj">—</div>
-        <ul class="list" id="proj-rows"></ul>
-      </div>
-    </div>
-    <p class="hint">An estimate, not a forecast or advice. It assumes the same return every year and leaves out taxes, fees and Social Security. "Income at 4%" is the common rule of thumb of taking out 4% a year.</p>
-  </section>
 </div>
 
 <script>
@@ -266,23 +249,7 @@ T.left = T.income - T.bills - T.subs - T.everyday;
   rs.forEach((r) => { const t = document.createElement('tr'); t.innerHTML = '<td></td><td class="r"></td>'; t.children[0].textContent = r.line; t.children[1].textContent = usd2(r.monthly); $('rows').append(t); });
 });
 
-// At 60
-const proj = { m: 467, r: 5 };
-$('start').textContent = usd(retire);
-function drawProj() {
-  $('m').value = proj.m; $('r').value = proj.r; $('m-l').textContent = usd(proj.m); $('r-l').textContent = proj.r + '%';
-  const years = Math.max(0, (new Date(2040, 4, 27) - new Date()) / (365.25 * 864e5));
-  const i = proj.r / 100 / 12, m = Math.round(years * 12), g = Math.pow(1 + i, m);
-  const a = retire * g, b = i === 0 ? proj.m * m : proj.m * (g - 1) / i, t = a + b;
-  $('proj').textContent = usd(t);
-  const ul = $('proj-rows'); ul.replaceChildren();
-  [['Income at 4% a year', usd(t * 0.04) + ' (' + usd(t * 0.04 / 12) + '/mo)'], ["Today's savings grow to", usd(a)], ['What gets added (' + usd(proj.m * m) + ') grows to', usd(b)], ['Years to go', years.toFixed(1)]].forEach((r) => ul.append(li(...r)));
-}
-$('m').addEventListener('input', (e) => { proj.m = +e.target.value; drawProj(); });
-$('r').addEventListener('input', (e) => { proj.r = +e.target.value; drawProj(); });
-document.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { proj.m = +b.dataset.m; drawProj(); }));
-
-drawPlan(); drawProj();
+drawPlan();
 window.addEventListener('resize', drawPlan);
 </script>
 </body>

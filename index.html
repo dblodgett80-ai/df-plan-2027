@@ -63,7 +63,7 @@ tr.g td { background: var(--bg); font-size: 12px; color: var(--muted); font-weig
   <section class="sec">
     <h2>Savings</h2>
     <div class="kpis">
-      <div class="kpi"><div class="label">Total savings and investments</div><div class="big ok" id="sav-total">—</div><div class="note">Checking, Vanguard and the SMG 401(k), as of Dec 27, 2026</div></div>
+      <div class="kpi"><div class="label">Total savings and investments</div><div class="big ok" id="sav-total">—</div><div class="note">Checking, Vanguard, the SMG 401(k) and condo equity, as of Dec 27, 2026</div></div>
       <div class="kpi"><ul class="list" id="sav-list"></ul></div>
     </div>
   </section>
@@ -122,7 +122,7 @@ tr.g td { background: var(--bg); font-size: 12px; color: var(--muted); font-weig
 
   <section class="box">
     <h2>Savings at 60</h2>
-    <p class="hint">Starts from today's retirement savings (Vanguard + 401(k)) of <b id="start">—</b>. Checking isn't counted. Move the sliders to see what different saving amounts and returns add up to by May 2040.</p>
+    <p class="hint">Starts from today's retirement savings (Vanguard + 401(k)) of <b id="start">—</b>. Checking and the condo aren't counted. Move the sliders to see what different saving amounts and returns add up to by May 2040.</p>
     <div class="grid2">
       <div class="ctls">
         <label class="ctl"><span>Added each month <b id="m-l"></b></span><input type="range" id="m" min="0" max="5000" step="1" value="467"></label>
@@ -141,7 +141,7 @@ tr.g td { background: var(--bg); font-size: 12px; color: var(--muted); font-weig
 
 <script>
 const BUDGET = [{"section": "Income", "line": "Take-home pay ($140K salary, from Jan 2027)", "monthly": 7620}, {"section": "Income", "line": "Monthly deposit", "monthly": 1348}, {"section": "Fixed bills", "line": "Mortgage", "monthly": 2303.36}, {"section": "Fixed bills", "line": "Extra toward the loan (Dave)", "monthly": 200}, {"section": "Fixed bills", "line": "Recurring Zelle payment", "monthly": 674}, {"section": "Fixed bills", "line": "HOA", "monthly": 526.99}, {"section": "Fixed bills", "line": "Association dues", "monthly": 3.49}, {"section": "Fixed bills", "line": "Car and home insurance", "monthly": 181.25}, {"section": "Fixed bills", "line": "Electric", "monthly": 110.36}, {"section": "Fixed bills", "line": "Phone", "monthly": 93.47}, {"section": "Fixed bills", "line": "Water", "monthly": 51.52}, {"section": "Fixed bills", "line": "Internet", "monthly": 45}, {"section": "Subscriptions", "line": "In-Shape gym", "monthly": 60.98}, {"section": "Subscriptions", "line": "BLVD Fitness", "monthly": 22}, {"section": "Subscriptions", "line": "Disney+ / Hulu / HBO Max", "monthly": 34.99}, {"section": "Subscriptions", "line": "Spotify", "monthly": 10.99}, {"section": "Subscriptions", "line": "Holden prepaid balance", "monthly": 99}, {"section": "Subscriptions", "line": "ChatGPT Plus", "monthly": 20}, {"section": "Subscriptions", "line": "Apple TV + Peacock", "monthly": 22.99}, {"section": "Subscriptions", "line": "Netflix + Peacock", "monthly": 22.99}, {"section": "Everyday", "line": "Groceries & household", "monthly": 800}, {"section": "Everyday", "line": "Gas & auto", "monthly": 400}, {"section": "Everyday", "line": "Dining out", "monthly": 150}, {"section": "Everyday", "line": "Shopping & thrift", "monthly": 150}, {"section": "Everyday", "line": "Amazon", "monthly": 150}, {"section": "Everyday", "line": "Health & personal care", "monthly": 150}, {"section": "Everyday", "line": "Home improvement", "monthly": 100}, {"section": "Everyday", "line": "Pets", "monthly": 100}, {"section": "Everyday", "line": "Cash (ATM)", "monthly": 100}, {"section": "Everyday", "line": "Entertainment", "monthly": 60}, {"section": "Everyday", "line": "Other", "monthly": 50}];
-const SAVINGS = [{"account": "Chase checking", "amount": 6185.06, "as_of": "2026-12-24", "kind": "cash"}, {"account": "Dave & Fitchy's High Yield Savings Account", "amount": 26275.28, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Dave & Fitchy's new home", "amount": 121379.38, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Lovey's account", "amount": 10872.83, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Dave & Fitchy Retirement", "amount": 116301.5, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Dave & Fitchy's Retirement Roth IRAs", "amount": 23001.89, "as_of": "2026-12-24", "kind": "invested"}, {"account": "SMG 401(k)", "amount": 792.87, "as_of": "2026-12-27", "kind": "invested"}];
+const SAVINGS = [{"account": "Chase checking", "amount": 6185.06, "as_of": "2026-12-24", "kind": "cash"}, {"account": "Dave & Fitchy's High Yield Savings Account", "amount": 26275.28, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Dave & Fitchy's new home", "amount": 121379.38, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Lovey's account", "amount": 10872.83, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Dave & Fitchy Retirement", "amount": 116301.5, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Dave & Fitchy's Retirement Roth IRAs", "amount": 23001.89, "as_of": "2026-12-24", "kind": "invested"}, {"account": "SMG 401(k)", "amount": 792.87, "as_of": "2026-12-27", "kind": "invested"}, {"account": "Condo equity", "amount": 108595.09, "as_of": "2026-12-27", "kind": "home"}];
 const HOME = [{"home_value": 400000, "loan_balance": 291404.91, "original_loan": 294934.43, "principal_paid_2026": 3529.52, "interest_paid_2026": 11165.52, "rate": 6.525, "mortgage_payment": 2303.36, "escrow": 432.64, "hoa": 526.99, "as_of": "2026-12-27", "extra_principal": 200}];
 const FITCH = { salary: 105000, takehome: 6250, car: 500, carIns: 100 };
 const $ = (id) => document.getElementById(id);
@@ -153,7 +153,7 @@ const month = (m) => new Date(2027, m - 1, 1).toLocaleDateString('en-US', { mont
 
 // Savings
 const savTotal = SAVINGS.reduce((s, r) => s + r.amount, 0);
-const retire = SAVINGS.filter((r) => r.kind !== 'cash').reduce((s, r) => s + r.amount, 0);
+const retire = SAVINGS.filter((r) => r.kind === 'invested').reduce((s, r) => s + r.amount, 0);
 $('sav-total').textContent = usd2(savTotal);
 SAVINGS.forEach((r) => $('sav-list').append(li(r.account, usd2(r.amount))));
 

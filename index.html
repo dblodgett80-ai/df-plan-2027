@@ -73,6 +73,8 @@ tr.g td { background: var(--bg); font-size: 12px; color: var(--muted); font-weig
     <p class="lede">The plan: Fitch moves in and pays nothing toward the mortgage or HOA. He puts that money toward paying off his debt, then into savings. Down the road, we buy a home together.</p>
     <h3>The condo</h3>
     <div class="kpis" id="condo"></div>
+    <h3>Dave's income</h3>
+    <div class="kpis" id="dincome"></div>
     <h3>Fitch's income</h3>
     <div class="kpis" id="income"></div>
     <h3>What Fitch chips in</h3>
@@ -169,6 +171,12 @@ const equity = h.home_value - h.loan_balance;
  ['HOA', usd2(h.hoa), 'Every month']].forEach((k) => $('condo').append(kpi(...k)));
 $('rate2').textContent = h.rate.toFixed(3) + '%';
 
+// Dave's income
+const DAVE = { salary: 140000, takehome: 7620, check: 3810 };
+[['Salary', usd(DAVE.salary), 'Per year, before taxes, from January 2027'],
+ ['Per month before taxes', usd(DAVE.salary / 12), 'Salary divided by 12'],
+ ['Take-home per month', 'About ' + usd(DAVE.takehome), 'About ' + usd(DAVE.check) + ' a paycheck, paid twice a month, after taxes, health and dental', 'ok'],
+ ['401(k)', '4%', 'Of each paycheck: 3% traditional and 1% Roth']].forEach((k) => $('dincome').append(kpi(...k)));
 // Income
 [['Salary', usd(FITCH.salary), 'Per year, before taxes'],
  ['Per month before taxes', usd(FITCH.salary / 12), 'Salary divided by 12'],

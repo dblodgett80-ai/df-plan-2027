@@ -57,7 +57,6 @@ tr.g td { background: var(--bg); font-size: 12px; color: var(--muted); font-weig
 <div class="wrap">
   <header class="sec">
     <h1>Dave &amp; Fitchy's Monthly Budget</h1>
-    <p class="lede">Starting in January, the plan leaves <b class="ok" id="lede-left">—</b> a month in remaining income and savings after bills, subscriptions and everyday spending.</p>
     <p class="sub">Snapshot as of Dec 27, 2026. Monthly targets from January 2027, after the raise to $140K. Doesn't update.</p>
   </header>
 
@@ -246,7 +245,6 @@ $('p-years').addEventListener('input', (e) => { plan.years = +e.target.value; dr
 const sum = (sec) => BUDGET.filter((b) => b.section === sec).reduce((s, b) => s + b.monthly, 0);
 const T = { income: sum('Income'), bills: sum('Fixed bills'), subs: sum('Subscriptions'), everyday: sum('Everyday') };
 T.left = T.income - T.bills - T.subs - T.everyday;
-$('lede-left').textContent = usd(T.left);
 [['Income per month', usd(T.income), 'Take-home pay plus a monthly deposit'],
  ['Bills and subscriptions', usd(T.bills + T.subs), 'Mortgage, HOA, utilities, streaming, gym'],
  ['Everyday spending', usd(T.everyday), 'Groceries, gas, dining and the rest'],

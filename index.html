@@ -165,7 +165,7 @@ const equity = h.home_value - h.loan_balance;
  ['Loan remaining', usd2(h.loan_balance), 'Cenlar, as of Dec 27, 2026. 30-year fixed loan, March 2026 to April 2056'],
  ['Original loan', usd2(h.original_loan), "Today's balance plus the " + usd2(h.principal_paid_2026) + ' paid down in 2026'],
  ['Interest rate', h.rate.toFixed(3) + '%', usd2(h.interest_paid_2026) + ' of interest paid in 2026, 76% of the loan payments'],
- ["Dave's equity today", usd(equity), 'Value minus the loan', 'ok'],
+ ['Equity', usd(equity), 'Value minus the loan', 'ok'],
  ['Mortgage payment', usd2(h.mortgage_payment), 'Includes ' + usd2(h.escrow) + ' for property tax and insurance. Dave also pays ' + usd(h.extra_principal) + " extra toward the loan each month, which isn't counted here and stays his"],
  ['HOA', usd2(h.hoa), 'Every month']].forEach((k) => $('condo').append(kpi(...k)));
 $('rate2').textContent = h.rate.toFixed(3) + '%';

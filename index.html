@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dave's monthly budget</title>
+<style>
+:root { --bg:#faf9f5; --panel:#fff; --fg:#1f1e1c; --muted:#6b6862; --line:#e6e3dc; --ok:#2f7d4f; --c0:#3b6fd8; --c1:#e07a3f; --c2:#2aa37a; --c3:#e6a92e; --c4:#9b6bd3; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; display: flex; flex-direction: column; gap: 28px; }
+h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 32px; margin: 0; }
+h2 { font-size: 20px; font-weight: 600; margin: 0; }
+h3 { font-size: 17px; font-weight: 600; margin: 0; }
+.lede { margin: 0; max-width: 68ch; }
+.sub, .hint { margin: 0; font-size: 13px; color: var(--muted); max-width: 70ch; }
+.sec { display: flex; flex-direction: column; gap: 14px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.label { font-size: 13px; color: var(--muted); }
+.val { font-family: Georgia, serif; font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.big { font-family: Georgia, serif; font-size: 36px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.note { font-size: 12.5px; color: var(--muted); }
+.ok { color: var(--ok); }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.list li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 32px; }
+.ctls { display: flex; flex-direction: column; gap: 12px; }
+.ctl { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.ctl span { display: flex; justify-content: space-between; }
+.ctl b { color: var(--fg); font-weight: 600; }
+.ctl input[type=range] { width: 100%; accent-color: var(--fg); }
+.num { font: inherit; font-size: 15px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; width: 100%; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { font-size: 11px; fill: var(--muted); }
+.tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.08); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; white-space: nowrap; display: none; }
+.bar { display: flex; height: 34px; border-radius: 6px; overflow: hidden; }
+.bar div { color: #fff; font-size: 12px; padding: 8px 6px; white-space: nowrap; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tbl { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+th, td { padding: 8px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+th { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+td.r, th.r { text-align: right; }
+tr.g td { background: var(--bg); font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.btn { font: inherit; font-size: 12.5px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="sec">
+    <h1>Dave's monthly budget</h1>
+    <p class="lede">Starting in January, the plan leaves <b class="ok" id="lede-left">—</b> a month in remaining income and savings after bills, subscriptions and everyday spending.</p>
+    <p class="sub">Snapshot as of Dec 27, 2026. Monthly targets from January 2027, after the raise to $140K. Doesn't update.</p>
+  </header>
+
+  <section class="sec">
+    <h2>Savings</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Total savings and investments</div><div class="big ok" id="sav-total">—</div><div class="note">Checking, Vanguard and the SMG 401(k), as of Dec 27, 2026</div></div>
+      <div class="kpi"><ul class="list" id="sav-list"></ul></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Fitchy</h2>
+    <p class="lede">The plan: Fitch moves in and pays nothing toward the mortgage or HOA. He puts that money toward paying off his debt, then into savings. Down the road, we buy a home together.</p>
+    <h3>The condo</h3>
+    <div class="kpis" id="condo"></div>
+    <h3>Fitch's income</h3>
+    <div class="kpis" id="income"></div>
+    <h3>What Fitch chips in</h3>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Half of utilities and groceries</div><div class="val" id="chip-total">—</div><div class="note">A suggestion to talk through, so it feels like a shared home</div></div>
+      <div class="kpi"><ul class="list" id="chip-list"></ul></div>
+      <div class="kpi"><div class="label">Mortgage and HOA</div><div class="val">$0</div><div class="note">Dave keeps paying these, and the condo stays Dave's</div></div>
+    </div>
+    <div class="box">
+      <h3>Debt-free, then saving</h3>
+      <div class="grid2">
+        <div class="ctls">
+          <label class="ctl"><span>Fitch's credit card debt ($)</span><input class="num" type="number" id="p-debt" min="0" step="100" value="8000" inputmode="decimal"></label>
+          <label class="ctl"><span>Average interest rate on it (%)</span><input class="num" type="number" id="p-rate" min="0" max="40" step="0.5" value="22" inputmode="decimal"></label>
+          <label class="ctl"><span>Paid toward debt each month ($)</span><input class="num" type="number" id="p-pay" min="0" step="25" value="800" inputmode="decimal"></label>
+          <label class="ctl"><span>Saved each month ($)</span><input class="num" type="number" id="p-save" min="0" step="25" placeholder="Type an amount, like 200" inputmode="decimal"></label>
+          <label class="check"><input type="checkbox" id="p-roll" checked> Once the debt is gone, add the debt payment to savings</label>
+          <label class="ctl"><span>Years to look ahead <b id="p-years-l"></b></span><input type="range" id="p-years" min="1" max="6" step="0.5" value="3"></label>
+          <ul class="list" id="p-rows"></ul>
+        </div>
+        <div>
+          <div class="label">Debt-free by</div>
+          <div class="big ok" id="p-date">—</div>
+          <p class="hint" id="p-msg"></p>
+          <div class="legend"><span><i style="background:var(--c1)"></i>Debt left</span><span><i style="background:var(--c2)"></i>Savings</span></div>
+          <div class="chart" id="p-chart"></div>
+        </div>
+      </div>
+      <p class="hint">Savings start right away. With the box ticked, the debt payment also goes into savings once the debt is paid off. This assumes he starts in January 2027, the rate stays the same, and savings earn no interest. Nothing typed here is saved: it resets when the page reloads.</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Selling the condo</div><div class="val">March 2028</div><div class="note">The earliest sale that gets the full tax break: up to $250,000 of profit tax-free after living there 2 of the last 5 years. If we're married and both have lived there 2 years, it's up to $500,000</div></div>
+      <div class="kpi"><div class="label">Today's rate to beat</div><div class="val" id="rate2">—</div><div class="note">Compare a new joint loan's rate with this before selling, or keep the condo as a rental</div></div>
+      <div class="kpi"><div class="label">Put it in writing</div><div class="val">1 page</div><div class="note">A short agreement that Fitch lives here rent-free and has no ownership claim to the condo protects you both. A California attorney can draft it</div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Monthly budget</h2>
+    <div class="kpis" id="totals"></div>
+    <h3>Where each month's income goes</h3>
+    <div class="legend" id="split-legend"></div>
+    <div class="bar" id="split"></div>
+    <h3>Every line in the budget</h3>
+    <div class="tbl"><table><thead><tr><th>Item</th><th class="r">Per month</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <section class="box">
+    <h2>Savings at 60</h2>
+    <p class="hint">Starts from today's retirement savings (Vanguard + 401(k)) of <b id="start">—</b>. Checking isn't counted. Move the sliders to see what different saving amounts and returns add up to by May 2040.</p>
+    <div class="grid2">
+      <div class="ctls">
+        <label class="ctl"><span>Added each month <b id="m-l"></b></span><input type="range" id="m" min="0" max="5000" step="1" value="467"></label>
+        <label class="ctl"><span>Yearly return after inflation <b id="r-l"></b></span><input type="range" id="r" min="0" max="10" step="0.5" value="5"></label>
+        <div class="presets"><button class="btn" data-m="467">401(k) only · $467</button><button class="btn" data-m="1467">+ $1,000</button><button class="btn" data-m="2742">+ all remaining · $2,742</button></div>
+      </div>
+      <div>
+        <div class="label">Estimated savings at 60, in today's dollars</div>
+        <div class="big" id="proj">—</div>
+        <ul class="list" id="proj-rows"></ul>
+      </div>
+    </div>
+    <p class="hint">An estimate, not a forecast or advice. It assumes the same return every year and leaves out taxes, fees and Social Security. "Income at 4%" is the common rule of thumb of taking out 4% a year.</p>
+  </section>
+</div>
+
+<script>
+const BUDGET = [{"section": "Income", "line": "Take-home pay ($140K salary, from Jan 2027)", "monthly": 7620}, {"section": "Income", "line": "Monthly deposit", "monthly": 1348}, {"section": "Fixed bills", "line": "Mortgage", "monthly": 2303.36}, {"section": "Fixed bills", "line": "Extra toward the loan (Dave)", "monthly": 200}, {"section": "Fixed bills", "line": "Recurring Zelle payment", "monthly": 674}, {"section": "Fixed bills", "line": "HOA", "monthly": 526.99}, {"section": "Fixed bills", "line": "Association dues", "monthly": 3.49}, {"section": "Fixed bills", "line": "Car and home insurance", "monthly": 181.25}, {"section": "Fixed bills", "line": "Electric", "monthly": 110.36}, {"section": "Fixed bills", "line": "Phone", "monthly": 93.47}, {"section": "Fixed bills", "line": "Water", "monthly": 51.52}, {"section": "Fixed bills", "line": "Internet", "monthly": 45}, {"section": "Subscriptions", "line": "In-Shape gym", "monthly": 60.98}, {"section": "Subscriptions", "line": "BLVD Fitness", "monthly": 22}, {"section": "Subscriptions", "line": "Disney+ / Hulu / HBO Max", "monthly": 34.99}, {"section": "Subscriptions", "line": "Spotify", "monthly": 10.99}, {"section": "Subscriptions", "line": "Holden prepaid balance", "monthly": 99}, {"section": "Subscriptions", "line": "ChatGPT Plus", "monthly": 20}, {"section": "Subscriptions", "line": "Apple TV + Peacock", "monthly": 22.99}, {"section": "Subscriptions", "line": "Netflix + Peacock", "monthly": 22.99}, {"section": "Everyday", "line": "Groceries & household", "monthly": 800}, {"section": "Everyday", "line": "Gas & auto", "monthly": 400}, {"section": "Everyday", "line": "Dining out", "monthly": 150}, {"section": "Everyday", "line": "Shopping & thrift", "monthly": 150}, {"section": "Everyday", "line": "Amazon", "monthly": 150}, {"section": "Everyday", "line": "Health & personal care", "monthly": 150}, {"section": "Everyday", "line": "Home improvement", "monthly": 100}, {"section": "Everyday", "line": "Pets", "monthly": 100}, {"section": "Everyday", "line": "Cash (ATM)", "monthly": 100}, {"section": "Everyday", "line": "Entertainment", "monthly": 60}, {"section": "Everyday", "line": "Other", "monthly": 50}];
+const SAVINGS = [{"account": "Chase checking", "amount": 6185.06, "as_of": "2026-12-24", "kind": "cash"}, {"account": "High-yield savings", "amount": 26275.28, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Brokerage account", "amount": 121379.38, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Lovey's account", "amount": 10872.83, "as_of": "2026-12-24", "kind": "invested"}, {"account": "IRA", "amount": 116301.5, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Roth IRAs", "amount": 23001.89, "as_of": "2026-12-24", "kind": "invested"}, {"account": "SMG 401(k)", "amount": 792.87, "as_of": "2026-12-27", "kind": "invested"}];
+const HOME = [{"home_value": 400000, "loan_balance": 291404.91, "original_loan": 294934.43, "principal_paid_2026": 3529.52, "interest_paid_2026": 11165.52, "rate": 6.525, "mortgage_payment": 2303.36, "escrow": 432.64, "hoa": 526.99, "as_of": "2026-12-27", "extra_principal": 200}];
+const FITCH = { salary: 105000, takehome: 6250, car: 500, carIns: 100 };
+const $ = (id) => document.getElementById(id);
+const usd = (v) => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const usd2 = (v) => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const li = (a, b) => { const e = document.createElement('li'); const x = document.createElement('span'); x.textContent = a; const y = document.createElement('span'); y.textContent = b; e.append(x, y); return e; };
+const kpi = (label, value, note, cls) => { const d = document.createElement('div'); d.className = 'kpi'; d.innerHTML = '<div class="label"></div><div class="val"></div><div class="note"></div>'; d.children[0].textContent = label; d.children[1].textContent = value; if (cls) d.children[1].classList.add(cls); d.children[2].textContent = note; return d; };
+const month = (m) => new Date(2027, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+// Savings
+const savTotal = SAVINGS.reduce((s, r) => s + r.amount, 0);
+const retire = SAVINGS.filter((r) => r.kind !== 'cash').reduce((s, r) => s + r.amount, 0);
+$('sav-total').textContent = usd2(savTotal);
+SAVINGS.forEach((r) => $('sav-list').append(li(r.account, usd2(r.amount))));
+
+// Condo
+const h = HOME[0];
+const equity = h.home_value - h.loan_balance;
+[['Condo value', usd(h.home_value), "Dave's conservative estimate"],
+ ['Loan remaining', usd2(h.loan_balance), 'Cenlar, as of Dec 27, 2026. 30-year fixed loan, March 2026 to April 2056'],
+ ['Original loan', usd2(h.original_loan), "Today's balance plus the " + usd2(h.principal_paid_2026) + ' paid down in 2026'],
+ ['Interest rate', h.rate.toFixed(3) + '%', usd2(h.interest_paid_2026) + ' of interest paid in 2026, 76% of the loan payments'],
+ ["Dave's equity today", usd(equity), 'Value minus the loan', 'ok'],
+ ['Mortgage payment', usd2(h.mortgage_payment), 'Includes ' + usd2(h.escrow) + ' for property tax and insurance. Dave also pays ' + usd(h.extra_principal) + " extra toward the loan each month, which isn't counted here and stays his"],
+ ['HOA', usd2(h.hoa), 'Every month']].forEach((k) => $('condo').append(kpi(...k)));
+$('rate2').textContent = h.rate.toFixed(3) + '%';
+
+// Income
+[['Salary', usd(FITCH.salary), 'Per year, before taxes'],
+ ['Per month before taxes', usd(FITCH.salary / 12), 'Salary divided by 12'],
+ ['Take-home per month', 'About ' + usd(FITCH.takehome), 'A rough estimate after federal and California taxes, before any 401(k) or health insurance', 'ok'],
+ ['Car payment', usd(FITCH.car), 'Per month, an assumed amount'],
+ ['Car insurance', usd(FITCH.carIns), 'Per month']].forEach((k) => $('income').append(kpi(...k)));
+
+// Chip in
+const CHIP = ['Electric', 'Water', 'Internet', 'Groceries & household'];
+const chipRows = BUDGET.filter((b) => CHIP.includes(b.line));
+const chip = chipRows.reduce((s, b) => s + b.monthly, 0) / 2;
+$('chip-total').textContent = usd(chip) + '/mo';
+chipRows.forEach((b) => $('chip-list').append(li(b.line + ' (half)', usd2(b.monthly / 2))));
+
+// Debt plan
+const plan = { debt: 8000, rate: 22, pay: 800, save: 0, roll: true, years: 3 };
+function sim(p) {
+  const r = p.rate / 100 / 12, months = Math.round(p.years * 12);
+  let bal = p.debt, saved = 0, interest = 0, payoff = bal > 0 ? null : 0; const pts = [{ m: 0, debt: bal, saved: 0 }];
+  for (let m = 1; m <= months; m++) {
+    saved += p.save;
+    if (bal > 0) { const i = bal * r; interest += i; bal = bal + i - p.pay; if (bal <= 0) { if (p.roll) saved += -bal; bal = 0; payoff = m; } }
+    else if (p.roll) saved += p.pay;
+    pts.push({ m, debt: bal, saved });
+  }
+  if (payoff === null) { let b = bal, m = months; while (b > 0 && m < 600) { const nb = b * (1 + r) - p.pay; if (nb >= b) { m = null; break; } b = nb; m++; } payoff = b > 0 || m === null ? null : m; }
+  return { pts, payoff, interest, saved };
+}
+function lineChart(el, pts, series, xmax, fmtTip) {
+  const W = Math.max(280, el.clientWidth), H = 210, L = 52, R = 10, T = 10, B = 26;
+  const ymax = Math.max(1, ...pts.flatMap((d) => series.map((s) => d[s.k])));
+  const step = Math.pow(10, Math.floor(Math.log10(ymax))); const top = Math.ceil(ymax / step) * step;
+  const x = (v) => L + v / xmax * (W - L - R), y = (v) => H - B - v / top * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  for (let i = 0; i <= 4; i++) { const v = top * i / 4; s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e6e3dc"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v >= 1000 ? '$' + Math.round(v / 1000) + 'k' : '$' + v}</text>`; }
+  for (let i = 0; i <= 5; i++) { const v = xmax * i / 5; s += `<text x="${x(v)}" y="${H - 8}" text-anchor="middle">${(v / 12).toFixed(v % 12 ? 1 : 0)}y</text>`; }
+  series.forEach((ser) => { s += `<path fill="none" stroke-width="2" stroke="${ser.c}" d="${pts.map((d, i) => (i ? 'L' : 'M') + x(d.m) + ',' + y(d[ser.k])).join('')}"/>`; });
+  s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg><div class="tip"></div>`;
+  el.innerHTML = s;
+  const tip = el.querySelector('.tip'), rect = el.querySelector('rect');
+  rect.addEventListener('mousemove', (ev) => {
+    const bb = el.getBoundingClientRect(); const px = (ev.clientX - bb.left) / bb.width * W;
+    const d = pts[Math.max(0, Math.min(pts.length - 1, Math.round((px - L) / (W - L - R) * xmax)))];
+    tip.textContent = fmtTip(d); tip.style.display = 'block';
+    tip.style.left = Math.max(0, Math.min(bb.width - tip.offsetWidth, ev.clientX - bb.left - tip.offsetWidth / 2)) + 'px'; tip.style.top = '0px';
+  });
+  rect.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+}
+function drawPlan() {
+  $('p-years-l').textContent = plan.years + (plan.years === 1 ? ' year' : ' years');
+  const rows = $('p-rows'); rows.replaceChildren();
+  if (!(plan.debt > 0)) { $('p-date').textContent = '—'; $('p-msg').textContent = "Type in Fitch's debt to see when he'd be debt-free."; $('p-chart').innerHTML = ''; return; }
+  const s = sim(plan);
+  $('p-date').textContent = s.payoff ? month(s.payoff) : 'Not at this amount';
+  $('p-msg').textContent = s.payoff ? '' : 'This monthly amount barely covers the interest. Try a higher amount.';
+  const left = FITCH.takehome - chip - FITCH.car - FITCH.carIns - plan.pay - plan.save;
+  [['Months to pay it off', s.payoff ? String(s.payoff) : '—'],
+   ['Interest paid along the way', s.payoff && s.payoff <= plan.years * 12 ? usd(s.interest) : '—'],
+   ['Looking ahead to', month(Math.round(plan.years * 12) + 1)],
+   ['Saved by then', usd(s.saved)],
+   ['Debt and savings, as a share of take-home', Math.round((plan.pay + plan.save) / FITCH.takehome * 100) + '%'],
+   ['Left each month after chipping in, the car and insurance, debt and savings', usd(left)]].forEach((r) => rows.append(li(...r)));
+  lineChart($('p-chart'), s.pts, [{ k: 'debt', c: 'var(--c1)' }, { k: 'saved', c: 'var(--c2)' }], s.pts.length - 1, (d) => month(d.m + 1) + ': debt ' + usd(d.debt) + ', saved ' + usd(d.saved));
+}
+const num = (el) => { const v = parseFloat(el.value); return isFinite(v) && v > 0 ? v : 0; };
+$('p-debt').addEventListener('input', (e) => { plan.debt = num(e.target); drawPlan(); });
+$('p-rate').addEventListener('input', (e) => { plan.rate = num(e.target); drawPlan(); });
+$('p-pay').addEventListener('input', (e) => { plan.pay = num(e.target); drawPlan(); });
+$('p-save').addEventListener('input', (e) => { plan.save = num(e.target); drawPlan(); });
+$('p-roll').addEventListener('change', (e) => { plan.roll = e.target.checked; drawPlan(); });
+$('p-years').addEventListener('input', (e) => { plan.years = +e.target.value; drawPlan(); });
+
+// Budget
+const sum = (sec) => BUDGET.filter((b) => b.section === sec).reduce((s, b) => s + b.monthly, 0);
+const T = { income: sum('Income'), bills: sum('Fixed bills'), subs: sum('Subscriptions'), everyday: sum('Everyday') };
+T.left = T.income - T.bills - T.subs - T.everyday;
+$('lede-left').textContent = usd(T.left);
+[['Income per month', usd(T.income), 'Take-home pay plus a monthly deposit'],
+ ['Bills and subscriptions', usd(T.bills + T.subs), 'Mortgage, HOA, utilities, streaming, gym'],
+ ['Everyday spending', usd(T.everyday), 'Groceries, gas, dining and the rest'],
+ ['Remaining monthly income/savings', usd(T.left), "What's left after all spending", 'ok']].forEach((k) => $('totals').append(kpi(...k)));
+[['Fixed bills', T.bills, 'var(--c0)'], ['Subscriptions', T.subs, 'var(--c1)'], ['Everyday spending', T.everyday, 'var(--c2)'], ['Remaining monthly income/savings', T.left, 'var(--c3)']].forEach(([n, v, c]) => {
+  const d = document.createElement('div'); d.style.background = c; d.style.width = (v / T.income * 100) + '%'; d.title = n + ': ' + usd(v) + ' a month'; d.textContent = Math.round(v / T.income * 100) + '%'; $('split').append(d);
+  const s = document.createElement('span'); s.innerHTML = '<i></i>'; s.firstChild.style.background = c; s.append(n); $('split-legend').append(s);
+});
+['Income', 'Fixed bills', 'Subscriptions', 'Everyday'].forEach((sec) => {
+  const rs = BUDGET.filter((r) => r.section === sec); if (!rs.length) return;
+  const g = document.createElement('tr'); g.className = 'g'; g.innerHTML = '<td></td><td class="r"></td>'; g.children[0].textContent = sec === 'Everyday' ? 'Everyday spending' : sec; g.children[1].textContent = usd2(rs.reduce((s, r) => s + r.monthly, 0)); $('rows').append(g);
+  rs.forEach((r) => { const t = document.createElement('tr'); t.innerHTML = '<td></td><td class="r"></td>'; t.children[0].textContent = r.line; t.children[1].textContent = usd2(r.monthly); $('rows').append(t); });
+});
+
+// At 60
+const proj = { m: 467, r: 5 };
+$('start').textContent = usd(retire);
+function drawProj() {
+  $('m').value = proj.m; $('r').value = proj.r; $('m-l').textContent = usd(proj.m); $('r-l').textContent = proj.r + '%';
+  const years = Math.max(0, (new Date(2040, 4, 27) - new Date()) / (365.25 * 864e5));
+  const i = proj.r / 100 / 12, m = Math.round(years * 12), g = Math.pow(1 + i, m);
+  const a = retire * g, b = i === 0 ? proj.m * m : proj.m * (g - 1) / i, t = a + b;
+  $('proj').textContent = usd(t);
+  const ul = $('proj-rows'); ul.replaceChildren();
+  [['Income at 4% a year', usd(t * 0.04) + ' (' + usd(t * 0.04 / 12) + '/mo)'], ["Today's savings grow to", usd(a)], ['What gets added (' + usd(proj.m * m) + ') grows to', usd(b)], ['Years to go', years.toFixed(1)]].forEach((r) => ul.append(li(...r)));
+}
+$('m').addEventListener('input', (e) => { proj.m = +e.target.value; drawProj(); });
+$('r').addEventListener('input', (e) => { proj.r = +e.target.value; drawProj(); });
+document.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => { proj.m = +b.dataset.m; drawProj(); }));
+
+drawPlan(); drawProj();
+window.addEventListener('resize', drawPlan);
+</script>
+</body>
+</html>

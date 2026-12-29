@@ -112,6 +112,18 @@ tr.g td { background: var(--bg); font-size: 12px; color: var(--muted); font-weig
   </section>
 
   <section class="sec">
+    <h2>Together</h2>
+    <p class="lede">Our money combined: both incomes, the household budget plus Fitch's own monthly costs, and everything we've saved.</p>
+    <h3>Each month</h3>
+    <div class="kpis" id="tog-month"></div>
+    <h3>What we have</h3>
+    <div class="kpis" id="tog-worth"></div>
+    <h3>Combined monthly expenses</h3>
+    <div class="tbl"><table><thead><tr><th>Item</th><th class="r">Per month</th></tr></thead><tbody id="tog-rows"></tbody></table></div>
+    <p class="sub">Fitch's 401(k) is his own estimate. His phone, personal spending and other bills aren't included yet.</p>
+  </section>
+
+  <section class="sec">
     <h2>Dave's Monthly Budget</h2>
     <div class="kpis" id="totals"></div>
     <h3>Where each month's income goes</h3>
@@ -127,7 +139,7 @@ tr.g td { background: var(--bg); font-size: 12px; color: var(--muted); font-weig
 const BUDGET = [{"section": "Income", "line": "Take-home pay ($140K salary, from Jan 2027)", "monthly": 7620}, {"section": "Income", "line": "Monthly deposit", "monthly": 1348}, {"section": "Fixed bills", "line": "Mortgage", "monthly": 2303.36}, {"section": "Fixed bills", "line": "Extra toward the loan (Dave)", "monthly": 200}, {"section": "Fixed bills", "line": "Recurring Zelle payment", "monthly": 674}, {"section": "Fixed bills", "line": "HOA", "monthly": 526.99}, {"section": "Fixed bills", "line": "Association dues", "monthly": 3.49}, {"section": "Fixed bills", "line": "Car and home insurance", "monthly": 181.25}, {"section": "Fixed bills", "line": "Electric", "monthly": 110.36}, {"section": "Fixed bills", "line": "Phone", "monthly": 93.47}, {"section": "Fixed bills", "line": "Water", "monthly": 51.52}, {"section": "Fixed bills", "line": "Internet", "monthly": 45}, {"section": "Subscriptions", "line": "In-Shape gym", "monthly": 60.98}, {"section": "Subscriptions", "line": "BLVD Fitness", "monthly": 22}, {"section": "Subscriptions", "line": "Disney+ / Hulu / HBO Max", "monthly": 34.99}, {"section": "Subscriptions", "line": "Spotify", "monthly": 10.99}, {"section": "Subscriptions", "line": "Holden prepaid balance", "monthly": 99}, {"section": "Subscriptions", "line": "ChatGPT Plus", "monthly": 20}, {"section": "Subscriptions", "line": "Apple TV + Peacock", "monthly": 22.99}, {"section": "Subscriptions", "line": "Netflix + Peacock", "monthly": 22.99}, {"section": "Everyday", "line": "Groceries & household", "monthly": 800}, {"section": "Everyday", "line": "Gas & auto", "monthly": 400}, {"section": "Everyday", "line": "Dining out", "monthly": 150}, {"section": "Everyday", "line": "Shopping & thrift", "monthly": 150}, {"section": "Everyday", "line": "Amazon", "monthly": 150}, {"section": "Everyday", "line": "Health & personal care", "monthly": 150}, {"section": "Everyday", "line": "Home improvement", "monthly": 100}, {"section": "Everyday", "line": "Pets", "monthly": 100}, {"section": "Everyday", "line": "Cash (ATM)", "monthly": 100}, {"section": "Everyday", "line": "Entertainment", "monthly": 60}, {"section": "Everyday", "line": "Other", "monthly": 50}];
 const SAVINGS = [{"account": "Chase checking", "amount": 6185.06, "as_of": "2026-12-24", "kind": "cash"}, {"account": "Dave & Fitchy's High Yield Savings Account", "amount": 26275.28, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Dave & Fitchy's new home (Brokerage Account)", "amount": 121379.38, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Lovey's account", "amount": 10872.83, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Dave & Fitchy Retirement (IRA Account)", "amount": 116301.5, "as_of": "2026-12-24", "kind": "invested"}, {"account": "Dave & Fitchy's Retirement Roth IRAs", "amount": 23001.89, "as_of": "2026-12-24", "kind": "invested"}, {"account": "SMG 401(k)", "amount": 792.87, "as_of": "2026-12-27", "kind": "invested"}, {"account": "Condo equity", "amount": 108595.09, "as_of": "2026-12-27", "kind": "home"}];
 const HOME = [{"home_value": 400000, "loan_balance": 291404.91, "original_loan": 294934.43, "principal_paid_2026": 3529.52, "interest_paid_2026": 11165.52, "rate": 6.525, "mortgage_payment": 2303.36, "escrow": 432.64, "hoa": 526.99, "as_of": "2026-12-27", "extra_principal": 200}];
-const FITCH = { salary: 105000, takehome: 6250, car: 500, carIns: 100 };
+const FITCH = { salary: 105000, takehome: 6250, car: 500, carIns: 100, cardPay: 800, debt: 8000, k401: 100000 };
 const $ = (id) => document.getElementById(id);
 const usd = (v) => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const usd2 = (v) => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -248,6 +260,31 @@ T.left = T.income - T.bills - T.subs - T.everyday;
   const g = document.createElement('tr'); g.className = 'g'; g.innerHTML = '<td></td><td class="r"></td>'; g.children[0].textContent = sec === 'Everyday' ? 'Everyday spending' : sec; g.children[1].textContent = usd2(rs.reduce((s, r) => s + r.monthly, 0)); $('rows').append(g);
   rs.forEach((r) => { const t = document.createElement('tr'); t.innerHTML = '<td></td><td class="r"></td>'; t.children[0].textContent = r.line; t.children[1].textContent = usd2(r.monthly); $('rows').append(t); });
 });
+
+// Together
+{
+  const spendDave = T.bills + T.subs + T.everyday;
+  const spendFitch = FITCH.car + FITCH.carIns + FITCH.cardPay;
+  const inc = T.income + FITCH.takehome, spend = spendDave + spendFitch;
+  [['Combined income', usd(inc), 'Dave ' + usd(T.income) + ' + Fitch about ' + usd(FITCH.takehome) + ', after taxes'],
+   ['Combined expenses', usd(spend), 'The household budget (' + usd(spendDave) + ') plus Fitch\'s car, insurance and card payment (' + usd(spendFitch) + ')'],
+   ['Left over together', usd(inc - spend), 'Before Fitch\'s personal spending', 'ok'],
+   ['Share of income left', Math.round((inc - spend) / inc * 100) + '%', 'Of what we bring home together']].forEach((k) => $('tog-month').append(kpi(...k)));
+  const both = savTotal + FITCH.k401;
+  [['Combined savings', usd(both), 'Dave ' + usd(savTotal) + ' + Fitch\'s 401(k) about ' + usd(FITCH.k401), 'ok'],
+   ["Fitch's 401(k)", 'About ' + usd(FITCH.k401), "Fitch's estimate"],
+   ['Credit card debt', '−' + usd(FITCH.debt), "Fitch's card, being paid down"],
+   ['Net worth together', usd(both - FITCH.debt), 'Savings and condo equity, minus the card debt', 'ok']].forEach((k) => $('tog-worth').append(kpi(...k)));
+  const grp = (name, rows) => {
+    const g = document.createElement('tr'); g.className = 'g'; g.innerHTML = '<td></td><td class="r"></td>'; g.children[0].textContent = name; g.children[1].textContent = usd2(rows.reduce((s, r) => s + r[1], 0)); $('tog-rows').append(g);
+    rows.forEach(([n, v]) => { const r = document.createElement('tr'); r.innerHTML = '<td></td><td class="r"></td>'; r.children[0].textContent = n; r.children[1].textContent = usd2(v); $('tog-rows').append(r); });
+  };
+  grp('Home and bills', BUDGET.filter((b) => b.section === 'Fixed bills').map((b) => [b.line, b.monthly]));
+  grp('Subscriptions', BUDGET.filter((b) => b.section === 'Subscriptions').map((b) => [b.line, b.monthly]));
+  grp('Everyday spending', BUDGET.filter((b) => b.section === 'Everyday').map((b) => [b.line, b.monthly]));
+  grp("Fitch's costs", [['Car payment', FITCH.car], ['Car insurance', FITCH.carIns], ['Credit card payment (until paid off)', FITCH.cardPay]]);
+  const tt = document.createElement('tr'); tt.className = 'g'; tt.innerHTML = '<td>Total</td><td class="r"></td>'; tt.children[1].textContent = usd2(spend); $('tog-rows').append(tt);
+}
 
 drawPlan();
 window.addEventListener('resize', drawPlan);
